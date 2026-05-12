@@ -26,3 +26,7 @@ notebooks/.ipynb_checkpoints/
 # Do not commit local secrets
 .env
 .env.*
+
+# Raw / private challenge data
+data/raw/
+*.pkl
