@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+.venv_new/
+venv/
+env/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Large / temporary files
+archive/
+old_outputs/
+tmp/
+*.log
+
+# Optional local notebooks
+notebooks/.ipynb_checkpoints/
+
+# Do not commit local secrets
+.env
+.env.*
