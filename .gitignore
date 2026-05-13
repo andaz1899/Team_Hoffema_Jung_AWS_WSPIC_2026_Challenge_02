@@ -30,3 +30,23 @@ notebooks/.ipynb_checkpoints/
 # Raw / private challenge data
 data/raw/
 *.pkl
+
+# Generated outputs
+data/processed/features.csv
+data/processed/kpi_scores.csv
+outputs/
+
+# Raw challenge data / local-only data
+data/raw/
+*.pkl
+*.zip
+*.parquet
+
+# Generated pipeline outputs
+data/processed/features.csv
+data/processed/kpi_scores.csv
+outputs/
+
+# Generated skeleton event windows
+data/processed/skeleton_windows/
+data/processed/skeleton_index.csv
