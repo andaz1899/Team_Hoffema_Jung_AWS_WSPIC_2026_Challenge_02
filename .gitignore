@@ -51,3 +51,4 @@ outputs/
 data/processed/skeleton_windows/
 data/processed/skeleton_index.csv
 data/processed/goalkeeper_situations.csv
+data/processed/player_mapping.json
