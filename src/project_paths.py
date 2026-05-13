@@ -10,7 +10,6 @@ REPORTS_DIR = ROOT_DIR / "reports"
 
 SKELETONS_DIR = RAW_DATA_DIR / "skeletons"
 
-MANUAL_RATINGS_CSV = PROCESSED_DIR / "manual_ratings.csv"
 
 FEATURES_CSV = PROCESSED_DIR / "features.csv"
 KPI_SCORES_CSV = PROCESSED_DIR / "kpi_scores.csv"
