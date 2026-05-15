@@ -230,8 +230,7 @@ def calculate_kpi():
     # SHOT THREAT SCORE
     # ========================================================
 
-    df["xg_score"] = normalize(xg, 0.0, 1.0)
-
+    df["xg_score"] = xg
     df["ball_speed_score"] = normalize(
         ball_speed_kmh,
         min_val=30.0,
