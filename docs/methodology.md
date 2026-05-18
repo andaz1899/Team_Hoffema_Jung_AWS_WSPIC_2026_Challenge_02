@@ -194,10 +194,15 @@ correct_side = target_side == movement_side
 
 ### `nearest_limb_speed_towards_ball_ms`
 
-Maximum closing speed between the ball and relevant goalkeeper limbs:
+Maximum closing speed between the ball and relevant goalkeeper limbs.
+
+`closing_speed` is computed as a conservative early-window proxy:
 
 ```python
-closing_speed = (start_distance - end_distance) / time_span
+start_d = median distance over the first 3 frames
+end_d = minimum distance within the first 15 frames
+time_span = time between the first frame and the end of this early window
+closing_speed = (start_d - end_d) / time_span
 ```
 
 ---
@@ -241,6 +246,8 @@ alignment = dot(unit_limb_vector, unit_ball_vector)
 ```
 
 Values close to `1` indicate that a limb is extended directly toward the ball.
+
+`limb_alignment_quality` uses a strict threshold: only alignment values above 0.60 are rewarded. Values below 0.60 are clipped to 0 because the metric is intended to reward limbs that are clearly oriented toward the ball, not merely any body movement.
 
 ### `stretch_towards_ball_m`
 
