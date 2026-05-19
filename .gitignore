@@ -27,31 +27,22 @@ notebooks/.ipynb_checkpoints/
 .env
 .env.*
 
-# Raw / private challenge data
-data/raw/
-*.pkl
+# Raw challenge data (keep folder structure via .gitkeep)
+data/raw/*
+!data/raw/.gitkeep
 
-# Generated outputs
-data/processed/features.csv
-data/processed/kpi_scores.csv
-outputs/
-
-# Raw challenge data / local-only data
-data/raw/
+# Binary tracking files
 *.pkl
 *.zip
 *.parquet
 
 # Generated pipeline outputs
-data/processed/features.csv
-data/processed/kpi_scores.csv
+data/processed/
 outputs/
 
-# Generated skeleton event windows
-data/processed/skeleton_windows/
-data/processed/skeleton_index.csv
-data/processed/goalkeeper_situations.csv
-data/processed/player_mapping.json
-data/processed/kpi_scores_saves.csv
-data/processed/kpi_scores_goals.csv
+# Generated figures
+reports/figures/*
+!reports/figures/.gitkeep
+
+# Misc
 .Rhistory
