@@ -24,6 +24,32 @@ For saved shots, strong execution in difficult situations receives a positive SV
 
 For goals conceded, weak execution in more saveable situations receives a negative SVA score.
 
+## Example results
+
+**High Value Save — Bayern vs Hamburg (Event 18902400001197)**
+
+| Metric | Value |
+|--------|-------|
+| Shot | 103.6 km/h from 26m, xG 0.03 |
+| Reaction window | 0.83s |
+| Shot Threat | 0.533 |
+| GK Execution | 0.851 |
+| **SVA** | **+0.67 → High Value** |
+
+Despite a low xG, the shot carried high speed and was placed far from goal center (target distance score: 1.0). The goalkeeper showed excellent positioning (0.95), strong timing (0.91), and decisive lateral reach — resulting in a top SVA score.
+
+**Below Expected Goal — Dortmund vs Stuttgart (Event 18909700001498)**
+
+| Metric | Value |
+|--------|-------|
+| Shot | 5.1 km/h from distance, low threat |
+| Reaction window | 7.18s |
+| Shot Threat | 0.173 |
+| GK Execution | 0.573 |
+| **SVA** | **-0.29 → Below Expected** |
+
+Despite a very low shot threat (slow ball, long reaction time), the goalkeeper's execution was mediocre — insufficient movement quality (0.67) and poor timing (0.37) for a situation that should have been comfortably saved. SVA penalizes this: conceding an easy goal costs more than conceding a difficult one.
+
 ## Repository structure
 
 ```text
@@ -120,9 +146,9 @@ Important columns include:
 ```text
 shot_threat
 gk_execution
-save_value_added
 sva_score
 sva_label
+sva_balance
 technicality_profile
 positioning_quality
 timing_quality

@@ -1,4 +1,3 @@
-import os
 import numpy as np
 import pandas as pd
 
@@ -26,10 +25,10 @@ OUTPUT_SAVES_CSV = PROCESSED_DIR / "kpi_scores_saves.csv"
 OUTPUT_GOALS_CSV = PROCESSED_DIR / "kpi_scores_goals.csv"
 
 BAD_EVENTS = [
-    "18905200000186",  # Frankfurt_Bayern: GK sammelt Ball auf
-    "18903400001378",  # Frankfurt_Union: nichts eigentlich
-    "18909700000674",  # Dortmund_Stuttgart: Stürmer getrackt
-    "18903400000866",  # Frankfurt_Union: einfache Collection / keine echte Parade
+    "18905200000186",  # Frankfurt_Bayern: GK collects ball
+    "18903400001378",  # Frankfurt_Union: nothing happens
+    "18909700000674",  # Dortmund_Stuttgart: accidental tracking of ST
+    "18903400000866",  # Frankfurt_Union: no real save
 ]
 
 EXCLUDE_QUALITY_FLAGS = [
@@ -120,18 +119,6 @@ def contains_bad_quality_flag(flag_string):
     return any(flag in flag_string for flag in EXCLUDE_QUALITY_FLAGS)
 
 
-def dfl_save_eval_to_score(value):
-    value = str(value).lower()
-
-    if value in ["exceptional", "outstanding"]:
-        return 1.0
-    if value in ["average", "good"]:
-        return 0.55
-    if value in ["easycollection", "easy", "collected"]:
-        return 0.20
-
-    return np.nan
-
 
 # ============================================================
 # MAIN
@@ -139,17 +126,17 @@ def dfl_save_eval_to_score(value):
 
 def calculate_kpi():
     if not INPUT_CSV.exists():
-        print(f"KRITISCHER FEHLER: Konnte {INPUT_CSV} nicht finden.")
+        print(f"Critical Error: Unable to find {INPUT_CSV}.")
         return
 
     df = pd.read_csv(INPUT_CSV)
-    print(f"Features geladen: {len(df)} Events.")
+    print(f"Loaded Features: {len(df)} Events.")
 
     df["event_id"] = df["event_id"].astype(str)
 
     before = len(df)
     df = df[~df["event_id"].isin(BAD_EVENTS)].copy()
-    print(f"Manuelle Ausschlüsse: {before} -> {len(df)} Events")
+    print(f"Manually excluded events: {before} -> {len(df)} Events")
 
     if "quality_flags" in df.columns:
         before = len(df)
@@ -216,8 +203,8 @@ def calculate_kpi():
 
     close_mask = get_bool_col(df, "is_close_range", default=False)
 
-    # Recovery/Nachschuss-Kontext:
-    # Keeper ist schon am Boden oder extrem tief.
+    # Recovery-context:
+    # GK is already on the ground.
     df["keeper_grounded_at_shot"] = (hip_height_at_shot_m < 0.25).fillna(False)
 
     df["technicality_profile"] = np.where(
@@ -252,9 +239,8 @@ def calculate_kpi():
         )
 
     # Placement:
-    # Größere Distanz zur Tormitte = schwerer.
-    # Wenn die Projektion klar außerhalb des Torrahmens liegt,
-    # wird dieser Placement-Anteil leicht gedämpft.
+    # greater distance to goalcenter = increased difficulty.
+    # if projection is clearly outside of the goalmouth, the plancement is slightly dampered
     df["placement_score"] = normalize(
         projected_goal_center_distance,
         min_val=0.0,
@@ -269,7 +255,6 @@ def calculate_kpi():
     )
 
     # Base Shot Threat:
-    # Das ist die ursprüngliche Gefahr des Schusses.
     df["shot_threat_base_score"] = (
         0.35 * df["xg_score"]
         + 0.25 * df["ball_speed_score"]
@@ -278,13 +263,13 @@ def calculate_kpi():
     ).clip(0.0, 1.0)
 
     # Keeper-/target-centric component:
-    # Dieser Score hebt Schüsse auf schwierige Zielzonen etwas an.
-    # Wichtig: Das ist KEINE eigene öffentliche KPI, sondern ein interner
-    # Bestandteil des finalen Shot Threat Scores.
+    # Boosts shots aimed at difficult target zones.
+    # This is NOT a public KPI but an internal component
+    # of the final Shot Threat Score.
     #
-    # Wir nutzen hier bewusst die undämpfte Ziel-Distanz zur Tormitte,
-    # damit Fernschüsse in die Ecke / außerhalb der komfortablen Keeper-Zone
-    # nicht durch niedrige xG- oder Geschwindigkeitswerte untergehen.
+    # Uses the undampened target distance to goal center so that
+    # long-range shots into corners don't get suppressed by
+    # low xG or speed values.
     df["target_distance_score"] = normalize(
         projected_goal_center_distance,
         min_val=0.0,
@@ -444,7 +429,7 @@ def calculate_kpi():
         max_val=1.0,
     )
 
-    # Nicht direkt "je schneller desto besser", nur Debug/leicht nutzbar.
+    # Not a direct "faster = better" metric, used for debug/context only.
     df["reaction_latency_context_score"] = normalize(
         reaction_latency,
         min_val=0.0,
@@ -477,7 +462,7 @@ def calculate_kpi():
         "limb_alignment_quality": 0.20,
     })
 
-    # 3) Movement: profilabhängig
+    # 3) Movement: profile-dependent
     movement_distance = weighted_sum(df, {
         "lateral_velocity_quality": 0.30,
         "stretch_towards_ball_quality": 0.25,
@@ -520,7 +505,7 @@ def calculate_kpi():
         "relative_stretch_quality": 0.10,
     })
 
-    # 5) Body Shape: profilabhängig
+    # 5) Body Shape: profile-dependent
     body_shape_distance = weighted_sum(df, {
         "relative_stretch_quality": 0.30,
         "max_hand_spread_quality": 0.20,
@@ -585,7 +570,7 @@ def calculate_kpi():
         + 0.25 * df["body_shape_quality"]
     )
 
-    df["technicality_score_pure"] = np.select(
+    df["technicality_score"] = np.select(
         [
             df["technicality_profile"].eq("recovery"),
             df["technicality_profile"].eq("close_range"),
@@ -597,22 +582,10 @@ def calculate_kpi():
         default=technicality_distance,
     )
 
-    df["technicality_score_pure"] = (
-        pd.Series(df["technicality_score_pure"], index=df.index)
+    df["technicality_score"] = (
+        pd.Series(df["technicality_score"], index=df.index)
         .clip(0.0, 1.0)
     )
-
-    # Aktuell bleibt der öffentliche Technicality Score identisch zum Pure Score.
-    df["technicality_score"] = df["technicality_score_pure"].copy()
-
-    # ========================================================
-    # DFL SAVE EVAL DEBUG ONLY
-    # ========================================================
-
-    if "save_evaluation" in df.columns:
-        df["dfl_save_eval_score"] = df["save_evaluation"].apply(dfl_save_eval_to_score)
-    else:
-        df["dfl_save_eval_score"] = np.nan
 
     # ========================================================
     # ROUNDING / OUTPUT
@@ -660,9 +633,7 @@ def calculate_kpi():
         "movement_quality",
         "reach_quality",
         "body_shape_quality",
-        "technicality_score_pure",
         "technicality_score",
-        "dfl_save_eval_score",
     ]
 
     for col in score_cols:
@@ -702,9 +673,7 @@ def calculate_kpi():
         "movement_quality",
         "reach_quality",
         "body_shape_quality",
-        "technicality_score_pure",
         "technicality_score",
-        "dfl_save_eval_score",
     ]
 
     available_display_cols = [c for c in display_cols if c in df.columns]
@@ -716,20 +685,20 @@ def calculate_kpi():
 
     if not saves.empty:
         print("\n=======================================================")
-        print("TOP 10 SAVES NACH TECHNICALITY")
+        print("TOP 10 SAVES BY TECHNICALITY")
         print("=======================================================")
         print(saves[available_display_cols].head(10).to_string(index=False))
 
     if not goals.empty:
         print("\n=======================================================")
-        print("BOTTOM 10 GOALS NACH TECHNICALITY")
+        print("BOTTOM 10 GOALS BY TECHNICALITY")
         print("=======================================================")
         print(goals[available_display_cols].tail(10).to_string(index=False))
 
     print("\nProfile Counts:")
     print(df["technicality_profile"].value_counts(dropna=False).to_string())
 
-    print("\nGespeichert:")
+    print("\nSaved to:")
     print(f"  {OUTPUT_CSV}")
     print(f"  {OUTPUT_SAVES_CSV}")
     print(f"  {OUTPUT_GOALS_CSV}")

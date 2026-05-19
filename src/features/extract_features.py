@@ -29,11 +29,11 @@ OUTPUT_CSV = FEATURES_CSV
 FPS = 50.0
 DT = 1.0 / FPS
 
-METRIC_FRAMES_AFTER = 60          # 1.2s nach Schuss
-BALL_SPEED_LOOKAHEAD = 8          # erste 8 Frames nach Schuss
+METRIC_FRAMES_AFTER = 60          # 1.2s after shot
+BALL_SPEED_LOOKAHEAD = 8          # first 8 frames after shot
 FORWARD_FRAMES_AFTER = 20         # 0.4s
 REACTION_SEARCH_FRAMES = 30       # 0.6s
-PRE_SHOT_STABILITY_FRAMES = 20    # 0.4s vor Schuss
+PRE_SHOT_STABILITY_FRAMES = 20    # 0.4s before shot
 
 MIN_REACTION_WINDOW_S = 0.15
 
@@ -746,33 +746,33 @@ def calculate_shape_at_shot_features(
 
     body_f0 = get_body_parts(frames[synced_idx].get("keypoints", []))
 
-    # Stance: primär Knöchelbreite, fallback Fußpunkte-Lateralspanne.
+    # Stance: primarily ankle width, fallback to lateral foot span.
     stance = lateral_distance_between(body_f0["left_ankle"], body_f0["right_ankle"])
     if not np.isfinite(stance) and len(body_f0["feet"]) >= 2:
         feet_arr = np.array(body_f0["feet"], dtype=float)
         stance = float(np.nanmax(feet_arr[:, 1]) - np.nanmin(feet_arr[:, 1]))
     out["stance_width_at_shot_m"] = stance
 
-    # Hand spread: Distanz zwischen beiden Handgelenken.
+    # Hand spread: distance between both wrists.
     out["hand_spread_at_shot_m"] = distance_between(
         body_f0["left_wrist"],
         body_f0["right_wrist"],
     )
 
-    # Shoulder width: Distanz zwischen Schultern.
+    # Shoulder width: distance between shoulders.
     out["shoulder_width_at_shot_m"] = distance_between(
         body_f0["left_shoulder"],
         body_f0["right_shoulder"],
     )
 
-    # Hip height: bevorzugt mittlere Hüfthöhe, sonst Pelvis-Z.
+    # Hip height: prefer mean hip height, fallback to pelvis Z.
     hip_points = valid_points([body_f0["left_hip"], body_f0["right_hip"]])
     if hip_points:
         out["hip_height_at_shot_m"] = float(np.mean([p[2] for p in hip_points]))
     elif is_valid_point(body_f0["pelvis"]):
         out["hip_height_at_shot_m"] = float(body_f0["pelvis"][2])
 
-    # Max hand spread nach Schuss.
+    # Max hand spread after shot.
     max_hand_spread = np.nan
 
     for idx in get_metric_indices(frames, synced_idx):
@@ -827,7 +827,7 @@ def calculate_ball_oriented_limb_features(
     synced_idx: int,
 ) -> Dict[str, float]:
     """
-    Misst, ob eine Extremität wirklich in Richtung Ball ausgerichtet ist.
+    Measures whether a limb is truly oriented toward the ball.
     """
     out = {
         "limb_ball_alignment": np.nan,
@@ -1172,7 +1172,7 @@ def process_event(filepath: str) -> Optional[Dict[str, Any]]:
 def main():
     pkl_files = sorted(glob.glob(str(PKL_DIR / "*.pkl")))
     print(f"PKL_DIR: {PKL_DIR}")
-    print(f"Gefunden: {len(pkl_files)} .pkl Dateien. Starte Extraktion...")
+    print(f"Found: {len(pkl_files)} .pkl files. Starting extraction...")
 
     results = []
     failed = 0
@@ -1184,31 +1184,31 @@ def main():
                 results.append(res)
             else:
                 failed += 1
-                print(f"⚠️ Übersprungen: {os.path.basename(f)}")
+                print(f"⚠️ Skipped: {os.path.basename(f)}")
         except Exception:
             failed += 1
-            print(f"\n❌ Fehler bei {os.path.basename(f)}:")
+            print(f"\n❌ Error in {os.path.basename(f)}:")
             traceback.print_exc()
 
     df = pd.DataFrame(results)
 
     if df.empty:
-        print("\nKeine Events konnten extrahiert werden.")
+        print("\nNo events could be extracted.")
         return
 
     OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUTPUT_CSV, index=False)
 
-    print(f"\n✅ Erfolgreich! {len(df)} Events extrahiert.")
-    print(f"⚠️ Übersprungen/Fehler: {failed}")
-    print(f"Gespeichert unter: {OUTPUT_CSV}")
+    print(f"\n✅ Done! {len(df)} events extracted.")
+    print(f"⚠️ Skipped/errors: {failed}")
+    print(f"Saved to: {OUTPUT_CSV}")
 
-    print("\nErste 5 Zeilen:")
+    print("\nFirst 5 rows:")
     pd.set_option("display.max_columns", None)
     pd.set_option("display.width", 1800)
     print(df.head())
 
-    print("\nNeue Feature-Spalten:")
+    print("\nNew feature columns:")
     new_cols = [
         "min_hand_ball_distance_m",
         "min_foot_ball_distance_m",

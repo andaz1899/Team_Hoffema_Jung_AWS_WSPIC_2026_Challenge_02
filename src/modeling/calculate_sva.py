@@ -38,14 +38,9 @@ DISPLAY_COLUMNS = [
 
     "shot_threat",
     "gk_execution",
-    "save_value_added",
     "sva_score",
-    "sva_save_component",
-    "sva_goal_component",
     "sva_label",
-
     "sva_balance",
-    "sva_tv_score",
 
     "shot_threat_base_score",
     "target_distance_score",
@@ -70,7 +65,6 @@ REVIEW_COLUMNS = [
     "technicality_profile",
     "shot_threat",
     "gk_execution",
-    "save_value_added",
     "sva_score",
     "sva_label",
     "sva_balance",
@@ -158,14 +152,8 @@ def calculate_sva() -> None:
         default=np.nan,
     )
 
-    # Public metric name used in the pitch/project description.
-    df["save_value_added"] = df["sva_score"]
-
-    # Helpful diagnostics for interpretation.
+    # Helpful diagnostic for interpretation.
     df["sva_balance"] = (df["gk_execution"] - df["shot_threat"]).clip(-1.0, 1.0)
-    df["sva_tv_score"] = (
-        0.65 * df["gk_execution"] + 0.35 * df["shot_threat"]
-    ).clip(0.0, 1.0)
 
     df["sva_label"] = label_sva(df["sva_score"])
 

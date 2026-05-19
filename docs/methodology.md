@@ -634,12 +634,6 @@ if shot_result == "successfulShot":
     sva_score = sva_goal_component
 ```
 
-The public output name is:
-
-```python
-save_value_added = sva_score
-```
-
 Interpretation:
 
 ```text
