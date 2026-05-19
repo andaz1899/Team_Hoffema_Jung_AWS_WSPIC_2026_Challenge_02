@@ -157,6 +157,14 @@ reach_quality
 body_shape_quality
 ```
 
+## Frame synchronization
+
+The official `SyncedFrameId` provided in the challenge data does not reliably link event timestamps to skeleton tracking frames. Without a working synchronization, no biomechanical features can be extracted.
+
+To solve this, I developed a custom triangulation-based synchronization: for each shot event, the pipeline takes the known coordinates of the shooter, goalkeeper, and ball from the event/KPI XML data and searches the parquet skeleton files for the frame where all three positions best match simultaneously. A scoring function minimizes the combined positional error across all three objects.
+
+This approach successfully synchronizes the goalkeeping events and can be reused as a general-purpose tool for linking any DFL event data with skeleton tracking frames — independent of the SVA metric itself.
+
 ## Reproducibility
 
 Starting from the official raw challenge data placed in `data/raw/`, the full pipeline can be reproduced with:
